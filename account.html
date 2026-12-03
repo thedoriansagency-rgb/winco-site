@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Winco — Your account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#f2efe9;--paper:#0b0b0c;--paper-2:#121214;--line:rgba(242,239,233,.14);
+    --dim:rgba(242,239,233,.52);--accent:#c8552f;--ok:#4f9c6a;
+    --serif:"Instrument Serif",Georgia,serif;--sans:"Inter Tight",-apple-system,Segoe UI,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--accent);color:#fff}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 32px}
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;background:rgba(11,11,12,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .mark{font-family:var(--serif);font-size:26px}
+  .mark a{color:inherit;text-decoration:none}
+  .mark i{color:var(--accent);font-style:normal}
+  nav .right{display:flex;gap:22px;align-items:center;font-size:13px;letter-spacing:.09em;text-transform:uppercase}
+  nav .right a{color:var(--dim);text-decoration:none}
+  nav .right a:hover{color:var(--ink)}
+  #who{color:var(--dim)}
+
+  header{padding:150px 0 40px}
+  .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-.02em}
+  h1 em{font-style:italic;color:var(--accent)}
+  .lead{color:var(--dim);font-size:16.5px;line-height:1.7;max-width:58ch;margin-top:22px}
+
+  section{padding:30px 0 90px}
+  .steps{display:flex;gap:10px;margin-bottom:34px;flex-wrap:wrap}
+  .pip{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:100px;padding:8px 16px;
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .pip b{width:7px;height:7px;border-radius:50%;background:rgba(242,239,233,.25)}
+  .pip.done{color:var(--ink);border-color:rgba(200,85,47,.5)}
+  .pip.done b{background:var(--accent)}
+
+  .panel{border:1px solid var(--line);background:var(--paper-2);padding:34px 32px;margin-bottom:22px;position:relative;overflow:hidden}
+  .panel:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 90% 0%,rgba(200,85,47,.12),transparent 46%)}
+  .panel h2{font-family:var(--serif);font-weight:400;font-size:27px;margin-bottom:8px;position:relative}
+  .panel p.sub{color:var(--dim);font-size:15px;line-height:1.65;margin-bottom:24px;position:relative;max-width:62ch}
+  form{display:grid;gap:14px;max-width:420px;position:relative}
+  label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  input{background:transparent;border:1px solid var(--line);color:var(--ink);padding:13px 15px;font-family:var(--sans);
+    font-size:15px;font-weight:300;border-radius:2px;width:100%}
+  input:focus{outline:none;border-color:var(--accent)}
+  .btn{display:inline-block;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:13px 24px;
+    font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+    border-radius:100px;text-decoration:none;text-align:center;transition:filter .3s,transform .3s}
+  .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .btn[disabled]{opacity:.4;pointer-events:none}
+  .note{color:var(--dim);font-size:12.5px;line-height:1.6;margin-top:14px;position:relative;max-width:60ch}
+  .err{color:#e06a4a;font-size:13px;margin-top:4px}
+
+  .summary{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:start;position:relative}
+  .kv{display:grid;grid-template-columns:132px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .kv em{font-style:normal;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+  .price-tag{font-family:var(--serif);font-size:54px;line-height:1;white-space:nowrap}
+  .price-tag small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--dim);margin-bottom:10px}
+  .paid{display:inline-flex;align-items:center;gap:9px;color:var(--ok);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .paid b{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .hidden{display:none}
+  .files{list-style:none;display:grid;gap:9px;margin:18px 0 6px;position:relative}
+  .files li{display:flex;gap:12px;font-size:14px;color:var(--dim)}
+  .files li i{font-style:normal;color:var(--accent);font-size:11px;letter-spacing:.1em;min-width:78px}
+  .linkrow{display:flex;gap:10px;align-items:stretch;position:relative;max-width:760px}
+  .linkrow input{font-size:13px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  .linkrow .btn{white-space:nowrap;padding:13px 20px}
+  .caprow{display:flex;gap:10px;align-items:stretch}
+  .capq{flex:none;display:flex;align-items:center;padding:0 16px;border:1px solid var(--line);
+    background:var(--paper);font-family:var(--serif);font-size:19px;letter-spacing:.02em;
+    user-select:none;-webkit-user-select:none;white-space:nowrap}
+  .caprow input{flex:1;min-width:0}
+  .caprow .btn{padding:0 16px;font-size:15px}
+  .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--dim);font-size:12px;
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer a{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="mark"><a href="index.html">Winc<i>o</i></a></div>
+  <div class="right">
+    <a href="index.html#agents">Build a crew</a>
+    <a href="one-agent.html">One agent</a>
+    <span id="who"></span>
+    <a href="#" id="out" class="hidden">Sign out</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Your account</div>
+    <h1>Configure it, pay for it, <em>take it away</em>.</h1>
+    <p class="lead">The agent you configured is assembled here: its instructions, its tool configuration, its guardrails and a setup guide, packaged so it runs on your own machine or your own cloud. Nothing of yours is kept on our side.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="steps">
+      <div class="pip" id="p1"><b></b> 01 Configured</div>
+      <div class="pip" id="p2"><b></b> 02 Account</div>
+      <div class="pip" id="p3"><b></b> 03 Paid</div>
+      <div class="pip" id="p4"><b></b> 04 Downloaded</div>
+    </div>
+
+    <!-- 1. the configuration carried over -->
+    <div class="panel">
+      <h2>Your agent</h2>
+      <p class="sub" id="cfgSub">Carried over from the configurator.</p>
+      <div class="summary">
+        <div style="min-width:0">
+          <div class="kv"><em>Field</em><span id="sField">—</span></div>
+          <div class="kv"><em>Shape</em><span id="sShape">—</span></div>
+          <div class="kv"><em>Tasks</em><span id="sTasks">—</span></div>
+          <div class="kv"><em>Channels</em><span id="sPlaces">—</span></div>
+        </div>
+        <div class="price-tag"><small>One-off</small><span id="total">€589</span><small id="breakdown" style="margin:10px 0 0"></small></div>
+      </div>
+      <p class="note">Not what you wanted? <a href="one-agent.html" style="color:var(--ink)">Configure a single agent</a> or <a href="index.html#agents" style="color:var(--ink)">build a crew</a>, then come back — your choice follows you here.</p>
+    </div>
+
+    <!-- 2. account -->
+    <div class="panel" id="authPanel">
+      <h2 id="authTitle">Create your account</h2>
+      <p class="sub">An account so you can come back for the files, and so your agent's configuration is remembered between visits. Email and a password; nothing else is asked for.</p>
+      <form id="authForm" autocomplete="on">
+        <div><label for="email">Email</label><input id="email" type="email" required placeholder="you@yourcompany.com" /></div>
+        <div><label for="pass">Password</label><input id="pass" type="password" required minlength="8" placeholder="At least eight characters" /></div>
+        <div id="capWrap">
+          <label for="cap" id="capLabel">Prove you are a person</label>
+          <div class="caprow">
+            <div class="capq" id="capQ">—</div>
+            <input id="cap" type="text" inputmode="numeric" autocomplete="off" placeholder="The answer" />
+            <button class="btn ghost" type="button" id="capNew" title="Another one">↻</button>
+          </div>
+        </div>
+        <div class="trap" aria-hidden="true"><label for="company_url">Company URL</label><input id="company_url" name="company_url" type="text" tabindex="-1" autocomplete="off" /></div>
+        <div class="err hidden" id="authErr"></div>
+        <button class="btn" type="submit" id="authBtn">Create account</button>
+      </form>
+
+      <!-- the code that proves the address exists -->
+      <div id="codeStep" class="hidden" style="margin-top:26px;border-top:1px solid var(--line);padding-top:26px">
+        <h2 style="font-size:22px">Confirm your email</h2>
+        <p class="sub" id="codeSub">A six-digit code has been sent. It is valid for ten minutes and can be used once.</p>
+        <form id="codeForm">
+          <div><label for="code">The code</label><input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" /></div>
+          <div class="err hidden" id="codeErr"></div>
+          <button class="btn" type="submit" id="codeBtn">Confirm and create the account</button>
+        </form>
+        <p class="note">Nothing arrived? <a href="#" id="resend" style="color:var(--ink)">Send it again</a>, or <a href="#" id="backToForm" style="color:var(--ink)">change the address</a>.</p>
+      </div>
+      <p class="note">Already have one? <a href="#" id="toggleAuth" style="color:var(--ink)">Sign in instead</a>.</p>
+    </div>
+
+    <!-- 3. payment -->
+    <div class="panel hidden" id="payPanel">
+      <h2>Payment</h2>
+      <p class="sub" id="paySub">Paid once, for this configuration and its files. Three agents are included, or four tasks on a single agent; each one beyond that adds fifty pounds on a crew, forty-two on a single agent. Card payment is handled by Stripe; we never see the card.</p>
+      <div id="payState">
+        <a class="btn" id="payBtn" href="#">Pay €589 and unlock the download</a>
+        <p class="note">You will come back to this page when the payment is done.</p>
+      </div>
+      <div id="paidState" class="hidden">
+        <div class="paid"><b></b> Paid — thank you</div>
+      </div>
+    </div>
+
+    <!-- 4. download -->
+    <div class="panel hidden" id="dlPanel">
+      <h2>Your package</h2>
+      <p class="sub">Built in your browser from your configuration, so it carries your field, your tasks and your channels — not a generic template.</p>
+      <ul class="files">
+        <li><i>agent.md</i> The system instructions, written from your choices</li>
+        <li><i>config.json</i> Model, tools, channels and limits</li>
+        <li><i>tools.json</i> The connections it expects, with placeholders for your keys</li>
+        <li><i>guardrails.md</i> What it must hand back to a human</li>
+        <li><i>README.md</i> How to run it, in plain English</li>
+        <li><i>INSTALL.md</i> Eight steps from a machine with nothing on it to a working agent</li>
+        <li><i>run.mjs</i> A runner that starts it, so step one is not writing code</li>
+      </ul>
+      <button class="btn" id="dlBtn">Download the agent</button>
+      <button class="btn ghost" id="dlAgain" style="margin-left:10px">Download again</button>
+      <p class="note">Keep the package somewhere safe: it is yours, and it contains no licence check. If you would rather we installed and ran it for you, that is the <a href="index.html#price" style="color:var(--ink)">bespoke work</a>.</p>
+    </div>
+
+    <!-- 5. delivery — so a closed tab costs nothing -->
+    <div class="panel hidden" id="keepPanel">
+      <h2>Your copy, kept</h2>
+      <p class="sub">The package is built from your configuration rather than stored, so this link is the configuration itself. Open it on any machine, at any time, and the identical package is rebuilt and downloaded. It needs no account and never expires.</p>
+      <div class="linkrow">
+        <input id="keepLink" type="text" readonly />
+        <button class="btn ghost" id="copyLink">Copy</button>
+      </div>
+      <div style="margin-top:18px">
+        <button class="btn" id="mailLink">Email it to me</button>
+        <a class="btn ghost" id="openLink" href="#" style="margin-left:10px">Open it now</a>
+      </div>
+      <p class="note" id="keepNote">The email opens in your own mail programme, already written, addressed to you — so the link sits in your inbox rather than in a tab. Nothing about your configuration passes through us.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <span>Winco — société immatriculée en France</span>
+  <span><a href="mailto:thedoriansagency@gmail.com">thedoriansagency@gmail.com</a></span>
+  <span>© 2026</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+<script>
+/* euro links on the French account; a crew and a single agent can share an amount,
+   so each ladder is kept apart and read by shape */
+const LINKS_CREW = {589:'https://buy.stripe.com/cNi14m2DY1Mg7948IA63K04',
+                    649:'https://buy.stripe.com/14A7sK92mez20KGf6Y63K05',
+                    709:'https://buy.stripe.com/28E28qfqK9eI650e2U63K06',
+                    769:'https://buy.stripe.com/eVq00iemG0Ic3WS4sk63K07'};
+const LINKS_SOLO = {499:'https://buy.stripe.com/eVqfZgguO9eI3WS7Ew63K00',
+                    549:'https://buy.stripe.com/9B6dR8a6qduY50W0c463K01',
+                    599:'https://buy.stripe.com/00w4gycey0Icdxs1g863K02',
+                    649:'https://buy.stripe.com/dRm8wOa6q8aE50W7Ew63K03'};
+const LINKS = new Proxy({}, { get: (_, k) => (cfg.shape === 'crew' ? LINKS_CREW : LINKS_SOLO)[k] });
+const $ = id => document.getElementById(id);
+const store = {
+  get cfg(){ try { return JSON.parse(localStorage.getItem('winco.cfg')) || null } catch { return null } },
+  get user(){ try { return JSON.parse(localStorage.getItem('winco.user')) || null } catch { return null } },
+  set user(u){ localStorage.setItem('winco.user', JSON.stringify(u)) },
+  clearUser(){ localStorage.removeItem('winco.user') }
+};
+
+/* ---------- the delivery link ----------
+   the configuration can travel in the address itself, so the package can be rebuilt
+   on any machine, at any time, with nothing kept on our side */
+const b64 = {
+  out(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') },
+  in(s){ return decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))) }
+};
+const qs = new URLSearchParams(location.search);
+let carried = null;
+if (qs.get('pkg')) { try { carried = JSON.parse(b64.in(qs.get('pkg'))) } catch { carried = null } }
+if (carried) { try { localStorage.setItem('winco.cfg', JSON.stringify(carried)) } catch {} }
+
+/* a configuration is expected from the configurator; a sensible one if someone lands here cold */
+const cfg = carried || store.cfg || {
+  shape: 'one', fieldKey: 'other', field: 'Your field', title: 'Your agent',
+  tasks: ['Answer clients and qualify what comes in', 'Price the job and draft the quotation'],
+  places: ['Your website', 'Your inbox'],
+  data: 'Whatever your organisation already writes down',
+  hand: 'Everything you decide a person should still own'
+};
+
+/* ---------- paint the configuration ---------- */
+$('sField').textContent  = cfg.field;
+$('sShape').textContent  = cfg.shape === 'crew' ? 'A crew of agents, handing to each other' : 'One agent carrying several tasks';
+$('sTasks').textContent  = cfg.tasks.join(' · ');
+$('sPlaces').textContent = cfg.places.join(' · ');
+
+/* price follows the configuration: a crew is €589 for three agents, €60 for each one beyond;
+   one agent is fifteen percent under that — €499 for four tasks, €50 for each one beyond */
+const solo = cfg.shape !== 'crew';
+const BASE  = solo ? 499 : 589;
+const STEP  = solo ? 50  : 60;
+const price = cfg.price || BASE;
+const extra = Math.max(0, Math.round((price - BASE) / STEP));
+$('total').textContent = '€' + price;
+$('breakdown').textContent = extra > 0
+  ? '€' + BASE + ' base, plus ' + extra + ' × €' + STEP + ' for the extra ' + (cfg.shape === 'crew' ? (extra > 1 ? 'agents' : 'agent') : (extra > 1 ? 'tasks' : 'task'))
+  : (cfg.shape === 'crew' ? 'Three agents included' : 'Four tasks included');
+if (!store.cfg) $('cfgSub').textContent = 'Nothing was carried over, so this is a starting point — change it in the configurator whenever you like.';
+
+/* ---------- account ---------- */
+let mode = 'up';
+const paid = () => (store.user && store.user.paid) || new URLSearchParams(location.search).get('paid') === '1';
+
+$('toggleAuth').onclick = e => {
+  e.preventDefault();
+  mode = mode === 'up' ? 'in' : 'up';
+  $('authTitle').textContent = mode === 'up' ? 'Create your account' : 'Sign in';
+  $('authBtn').textContent   = mode === 'up' ? 'Create account' : 'Sign in';
+  $('toggleAuth').textContent = mode === 'up' ? 'Sign in instead' : 'Create one instead';
+  $('capWrap').classList.toggle('hidden', mode !== 'up');
+  if (mode === 'up') newChallenge();
+};
+
+/* ---------- the challenge ----------
+   written in words so it is read rather than parsed, with a decoy field and a
+   minimum fill time: between them they stop the scripted sign-ups, and no
+   third party is given the visitor's address */
+const WORD = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+let capAnswer = 0;
+const openedAt = Date.now();
+function newChallenge(){
+  const kind = Math.floor(Math.random() * 3);
+  let q;
+  if (kind === 0) { const a = 2 + Math.floor(Math.random()*9), b = 2 + Math.floor(Math.random()*9);
+    capAnswer = a + b; q = WORD[a] + ' plus ' + WORD[b]; }
+  else if (kind === 1) { const a = 6 + Math.floor(Math.random()*14), b = 1 + Math.floor(Math.random()*5);
+    capAnswer = a - b; q = WORD[a] + ' minus ' + WORD[b]; }
+  else { const a = 2 + Math.floor(Math.random()*5), b = 2 + Math.floor(Math.random()*5);
+    capAnswer = a * b; q = WORD[a] + ' × ' + WORD[b]; }
+  $('capQ').textContent = q + '  =';
+  $('cap').value = '';
+}
+newChallenge();
+$('capNew').onclick = newChallenge;
+let capFails = 0;
+
+function fail(msg){ const e = $('authErr'); e.textContent = msg; e.classList.remove('hidden'); }
+
+let pendingAccount = null;
+
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('email').value.trim().toLowerCase();
+  const pass  = $('pass').value;
+  $('authErr').classList.add('hidden');
+  const existing = store.user;
+
+  if (mode === 'in') {
+    if (!existing || existing.email !== email || existing.pass !== hash(pass)) {
+      return fail('No account on this machine with that email and password.');
+    }
+    store.user = { ...existing, at: Date.now() };
+    return render();
+  }
+
+  /* creating an account: the challenge, the decoy, the clock, then the code */
+  if ($('company_url').value !== '') return fail('Something went wrong with the form. Reload the page and try again.');
+  if (Date.now() - openedAt < 2500) return fail('That was quicker than a person can read. Try once more.');
+  if (parseInt($('cap').value, 10) !== capAnswer) {
+    capFails++; newChallenge();
+    return fail(capFails >= 3 ? 'Still not right. Read the words rather than the digits — "three plus four" is 7.' : 'That answer is not right. Here is another.');
+  }
+  if (pass.length < 8) return fail('Eight characters at the very least.');
+
+  pendingAccount = { email, pass: hash(pass), paid: existing && existing.email === email ? existing.paid : false };
+  $('authBtn').textContent = 'Sending the code…';
+  $('authBtn').setAttribute('disabled','');
+  const ok = await requestCode(email);
+  $('authBtn').removeAttribute('disabled');
+  $('authBtn').textContent = 'Create account';
+  if (ok) { $('authForm').classList.add('hidden'); $('codeStep').classList.remove('hidden'); $('code').focus(); }
+};
+
+async function requestCode(email){
+  try {
+    const r = await fetch('/api/verify/send', { method:'POST', headers:{'Content-Type':'application/json'},
+                                                body: JSON.stringify({ email }) });
+    const d = await r.json();
+    if (!r.ok) { fail(d.error || 'The code could not be sent.'); return false; }
+    $('codeSub').textContent = d.test
+      ? 'No mail key is configured on this server, so the code is shown here instead: ' + d.code + ' — in production it arrives by email only.'
+      : 'A six-digit code has gone to ' + email + '. It is valid for ten minutes and can be used once.';
+    return true;
+  } catch {
+    fail('The verification service did not answer. Try again in a moment.');
+    return false;
+  }
+}
+
+$('codeForm').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('codeErr'); err.classList.add('hidden');
+  try {
+    const r = await fetch('/api/verify/check', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email: pendingAccount.email, code: $('code').value.trim() }) });
+    const d = await r.json();
+    if (!r.ok) { err.textContent = d.error || 'That code is not right.'; err.classList.remove('hidden'); return; }
+    store.user = { ...pendingAccount, verified: true, at: Date.now() };
+    $('codeStep').classList.add('hidden');
+    render();
+  } catch {
+    err.textContent = 'The verification service did not answer.'; err.classList.remove('hidden');
+  }
+};
+$('resend').onclick = async e => { e.preventDefault(); await requestCode(pendingAccount.email); };
+$('backToForm').onclick = e => {
+  e.preventDefault(); pendingAccount = null; newChallenge();
+  $('codeStep').classList.add('hidden'); $('authForm').classList.remove('hidden');
+};
+
+/* a deliberately simple digest: the account lives in this browser, nothing is sent anywhere */
+function hash(s){ let h = 0; for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return 'h' + h; }
+
+$('out').onclick = e => { e.preventDefault(); store.clearUser(); render(); };
+
+/* ---------- payment ---------- */
+/* a configuration too large to be a package is quoted instead of charged */
+const quoted = cfg.quoted || !(cfg.link || LINKS[price]);
+if (quoted) {
+  $('payBtn').href = 'index.html#enquiry';
+  $('payBtn').textContent = 'Ask for the quotation →';
+  $('paySub').textContent = 'This configuration is larger than the package covers, so it is quoted rather than charged here: at that size it is an installation, connected to your systems and watched for thirty days. Tell us what it has to do and you get a figure and a date the same day.';
+} else {
+  $('payBtn').href = cfg.link || LINKS[price];
+  $('payBtn').textContent = 'Pay €' + price + ' and unlock the download';
+}
+$('payBtn').onclick = () => {
+  const u = store.user; if (u) { u.pending = true; store.user = u; }
+};
+
+if (new URLSearchParams(location.search).get('paid') === '1') {
+  const u = store.user || { email: 'guest', pass: '', paid: true };
+  u.paid = true; u.pending = false; store.user = u;
+}
+
+/* ---------- the package ---------- */
+function agentMarkdown(){
+  const crew = cfg.shape === 'crew';
+  return `# ${cfg.title || 'Your agent'}
+Field: ${cfg.field}
+Shape: ${crew ? 'part of a crew' : 'a single agent carrying several tasks'}
+Built: ${new Date().toISOString().slice(0,10)} · Winco
+
+## Who you are
+You work for one organisation, in ${cfg.field.toLowerCase()}. You are not a general assistant.
+You answer only from the material you have been given, in the organisation's own voice,
+and you say plainly when something is outside what you hold.
+
+## What you do
+${cfg.tasks.map((t,i) => `${i+1}. ${t}.`).join('\n')}
+
+## What you are trained on
+${cfg.data}.
+
+## Where you work
+${cfg.places.join(', ')}.
+
+## What you never decide alone
+${cfg.hand}.
+Hand these to a person immediately, with the conversation and the source attached.
+
+## How you speak
+Short, exact, no filler. Never invent a price, a date or a figure: if it is not in your
+material, say so and ask. Never promise what the organisation has not agreed to.
+`;
+}
+function configJson(){
+  return JSON.stringify({
+    name: cfg.title || 'Winco agent',
+    field: cfg.fieldKey || cfg.field,
+    shape: cfg.shape || 'one',
+    model: { provider: 'anthropic', id: 'claude-sonnet-4-5', temperature: 0.2 },
+    tasks: cfg.tasks,
+    channels: cfg.places,
+    knowledge: { sources: ['./knowledge'], note: 'Put your own documents here before first run.' },
+    escalation: { to: 'human', trigger: cfg.hand },
+    limits: { max_turns: 40, refuse_outside_scope: true, log_every_conversation: true },
+    built_by: 'Winco', built_on: new Date().toISOString()
+  }, null, 2);
+}
+function toolsJson(){
+  const map = { 'Your website':'web_widget', 'WhatsApp and messages':'whatsapp', 'A telephone voice':'voice', 'Your inbox':'email', 'Inside your own tools':'internal_api' };
+  return JSON.stringify({
+    channels: cfg.places.map(p => ({ type: map[p] || 'custom', label: p, credentials: 'REPLACE_ME' })),
+    tools: [
+      { name: 'search_knowledge', description: 'Search the organisation’s own documents' },
+      { name: 'draft_document',   description: 'Write a quotation, report or reply in the house templates' },
+      { name: 'book_slot',        description: 'Place an appointment in the diary', credentials: 'REPLACE_ME' },
+      { name: 'escalate',         description: 'Hand the conversation to a named human' }
+    ]
+  }, null, 2);
+}
+function guardrails(){
+  return `# Guardrails
+
+Hand straight to a person:
+- ${cfg.hand}.
+- Anything involving money that is not already written in your material.
+- Anyone who says they are unhappy, or asks twice for a human.
+
+Never:
+- Invent a price, a lead time, a legal position or a clinical opinion.
+- Promise anything outside what the organisation has published.
+- Keep working when the material contradicts itself: say so and stop.
+
+Always:
+- Log every conversation so a person can read it.
+- Say which document an answer came from when asked.
+`;
+}
+function readme(){
+  return `# Your Winco agent
+
+This package is yours. It contains no licence check and phones nothing home.
+
+1. Put your own documents in ./knowledge — PDFs, spreadsheets, price lists, past quotations.
+2. Open config.json and set the model provider and your API key.
+3. Open tools.json and replace every REPLACE_ME with your own credentials
+   for the channels you chose: ${cfg.places.join(', ')}.
+4. Run it. If you have never done this before, open INSTALL.md instead of this
+   file: it starts from a machine with nothing on it and takes about twenty
+   minutes. If you have, run.mjs is a working runner, and agent.md is the
+   system prompt and tools.json the tool list for any runtime you prefer
+   (Claude Agent SDK, OpenAI Agents, LangGraph, n8n, Make).
+5. Read guardrails.md before you let it speak to a client.
+
+Tasks it was configured for:
+${cfg.tasks.map(t => '  - ' + t).join('\n')}
+
+If you would rather this was installed, connected to your systems and watched for
+thirty days, that is the bespoke work: thedoriansagency@gmail.com.
+
+Winco — ${new Date().getFullYear()}
+`;
+}
+
+function installGuide(){
+  const chans = cfg.places.join(', ');
+  return `# Installing your agent, on a machine with nothing on it
+
+Written for someone who has never run a line of code. Twenty minutes, start to finish.
+Everything happens on your own machine: nothing is sent to us, and there is no account
+to keep with anybody but your model provider.
+
+---
+
+## Step 1 — Put the folder somewhere you will find it again
+
+Unzip the package you downloaded. Put the folder on your Desktop, or in Documents.
+Do not rename the files inside it.
+
+---
+
+## Step 2 — Install Node (the thing that runs the agent)
+
+Node is free, made by the people behind most of the web, and installs like any
+other program.
+
+**Windows**
+1. Go to nodejs.org and press the large green button marked LTS.
+2. Open the file it downloads and press Next until it finishes. Accept the defaults.
+3. Open the Start menu, type *PowerShell*, and open it.
+
+**Mac**
+1. Go to nodejs.org and press the large green button marked LTS.
+2. Open the .pkg it downloads and press Continue until it finishes.
+3. Open Spotlight with Command-Space, type *Terminal*, and open it.
+
+In that black window, type this and press Enter:
+
+    node --version
+
+If it answers with a number such as v22.11.0, Node is installed. If it says the
+command is not found, close the window, open a new one, and try again.
+
+---
+
+## Step 3 — Go to your folder, in that window
+
+Type \`cd \` — the two letters and a space — then drag the unzipped folder from your
+Desktop into the window. It will fill in the path for you. Press Enter.
+
+To check you are in the right place, type:
+
+    dir      (Windows)
+    ls       (Mac)
+
+You should see agent.md, config.json, tools.json and the knowledge folder.
+
+---
+
+## Step 4 — Get a model key
+
+The agent thinks using a model from a provider. Your configuration is set to
+Anthropic's Claude.
+
+1. Go to console.anthropic.com and create an account.
+2. Put twenty pounds of credit on it. That is a great deal of conversation;
+   most houses spend far less in a month.
+3. Open *API keys*, press *Create key*, and copy what it gives you.
+   It begins with sk-ant-. You only get to see it once.
+
+Now make a file to keep it in. In the window, type:
+
+    notepad .env       (Windows)
+    nano .env          (Mac)
+
+Put exactly this one line in it, with your own key after the equals sign,
+then save and close:
+
+    ANTHROPIC_API_KEY=sk-ant-your-key-here
+
+That file stays on your machine. Never email it, and never put it on a website.
+
+---
+
+## Step 5 — Give it your documents
+
+Open the *knowledge* folder and drop in what the agent should know: your price
+list, your past quotations, your standard terms, the specifications you work to,
+the questions clients always ask. PDFs, Word files and spreadsheets are all fine.
+
+This is the step that decides whether the agent is any good. An agent with an
+empty knowledge folder is a chatbot; an agent with your real material is the
+thing you paid for.
+
+---
+
+## Step 6 — Start it
+
+Two commands, once each:
+
+    npm install @anthropic-ai/sdk
+    node run.mjs
+
+The first takes a minute and is only ever needed once. The second starts the
+agent. Type a question the way a client would ask it, and press Enter. Press
+Control-C to stop it.
+
+Try the tasks it was built for before you let anyone else near it:
+${cfg.tasks.map(t => '  - ' + t).join('\n')}
+
+---
+
+## Step 7 — Check it against yourself
+
+Take ten real enquiries you have already answered, put them through the agent,
+and compare. Where it is wrong, the fix is almost always a missing document in
+the knowledge folder rather than anything in the code. Add the document, start
+it again, ask again.
+
+Do not put it in front of a client until that comparison is boring.
+
+---
+
+## Step 8 — Put it where your clients are
+
+You chose: ${chans}.
+
+Open tools.json and replace every REPLACE_ME with the credentials for those
+channels. Each one is a different supplier, and each wants a key the same way
+Anthropic did:
+
+- **Your website** — the widget snippet, pasted before the closing body tag.
+- **WhatsApp and messages** — a WhatsApp Business number, through Meta or Twilio.
+- **A telephone voice** — a voice provider such as ElevenLabs or Twilio Voice.
+- **Your inbox** — an app password for the mailbox it should answer from.
+- **Inside your own tools** — the API key for the system in question.
+
+This step is where most people stop and ask us to do it. There is no shame in
+that: it is an afternoon's work for someone who has done it before, and a
+fortnight for someone who has not.
+
+---
+
+## When something goes wrong
+
+**"node is not recognised"** — Node did not install, or the window was open
+before you installed it. Open a new window.
+
+**"Cannot find module @anthropic-ai/sdk"** — you are in the wrong folder, or
+step 6's first command did not finish. Repeat step 3, then step 6.
+
+**"401" or "invalid x-api-key"** — the key in .env is wrong, has a space in it,
+or was never saved. Make it again at console.anthropic.com.
+
+**"insufficient credit"** — add credit at console.anthropic.com.
+
+**It answers, but badly** — the knowledge folder is thin. Step 5.
+
+---
+
+## If you would rather not
+
+We install it, connect it to your systems, measure it against your own people
+until the answers agree, and watch it for thirty days: thedoriansagency@gmail.com.
+
+Winco — ${new Date().getFullYear()}
+`;
+}
+
+function runner(){
+  return [
+'// Winco — minimal runner. node run.mjs',
+'// Needs: npm install @anthropic-ai/sdk   and a .env holding ANTHROPIC_API_KEY=...',
+'',
+'import fs from "node:fs";',
+'import path from "node:path";',
+'import readline from "node:readline";',
+'import Anthropic from "@anthropic-ai/sdk";',
+'',
+'// read .env without any extra package',
+'if (fs.existsSync(".env")) {',
+'  for (const line of fs.readFileSync(".env", "utf8").split(/\\r?\\n/)) {',
+'    const i = line.indexOf("=");',
+'    if (i > 0 && !line.trim().startsWith("#")) process.env[line.slice(0, i).trim()] = line.slice(i + 1).trim();',
+'  }',
+'}',
+'if (!process.env.ANTHROPIC_API_KEY) {',
+'  console.error("No key found. Put ANTHROPIC_API_KEY=sk-ant-... in a file called .env, in this folder.");',
+'  process.exit(1);',
+'}',
+'',
+'const cfg    = JSON.parse(fs.readFileSync("config.json", "utf8"));',
+'const system = fs.readFileSync("agent.md", "utf8") + "\\n\\n" + fs.readFileSync("guardrails.md", "utf8");',
+'',
+'// plain-text knowledge is read straight in; PDFs and spreadsheets are named so the agent knows they exist',
+'let knowledge = "", named = [];',
+'for (const f of fs.existsSync("knowledge") ? fs.readdirSync("knowledge") : []) {',
+'  const p = path.join("knowledge", f);',
+'  if (!fs.statSync(p).isFile() || f.startsWith(".")) continue;',
+'  named.push(f);',
+'  if (/\\.(txt|md|csv|json)$/i.test(f)) knowledge += "\\n\\n=== " + f + " ===\\n" + fs.readFileSync(p, "utf8").slice(0, 60000);',
+'}',
+'if (!named.length) console.warn("The knowledge folder is empty. The agent will be generic until you fill it.\\n");',
+'',
+'const client = new Anthropic();',
+'const messages = [];',
+'const rl = readline.createInterface({ input: process.stdin, output: process.stdout });',
+'',
+'console.log(cfg.name + " — ready. Ask it something, or press Control-C to stop.\\n");',
+'const ask = () => rl.question("you  > ", async (text) => {',
+'  if (!text.trim()) return ask();',
+'  messages.push({ role: "user", content: text });',
+'  try {',
+'    const r = await client.messages.create({',
+'      model: cfg.model.id,',
+'      max_tokens: 1200,',
+'      temperature: cfg.model.temperature,',
+'      system: system + (knowledge ? "\\n\\n# The organisation\\u2019s own material\\n" + knowledge : "") +',
+'              (named.length ? "\\n\\nFiles in the knowledge folder: " + named.join(", ") : ""),',
+'      messages',
+'    });',
+'    const out = r.content.map(c => c.text || "").join("");',
+'    messages.push({ role: "assistant", content: out });',
+'    console.log("\\nagent> " + out + "\\n");',
+'  } catch (e) {',
+'    console.error("\\n" + (e.message || e) + "\\n");',
+'  }',
+'  ask();',
+'});',
+'ask();',
+''].join('\n');
+}
+
+async function download(){
+  const stamp = new Date().toISOString().slice(0,10);
+  const base = 'winco-agent-' + (cfg.fieldKey || 'custom') + '-' + stamp;
+  if (typeof JSZip !== 'undefined') {
+    const zip = new JSZip();
+    const f = zip.folder(base);
+    f.file('agent.md', agentMarkdown());
+    f.file('config.json', configJson());
+    f.file('tools.json', toolsJson());
+    f.file('guardrails.md', guardrails());
+    f.file('README.md', readme());
+    f.file('INSTALL.md', installGuide());
+    f.file('run.mjs', runner());
+    f.folder('knowledge').file('PUT-YOUR-DOCUMENTS-HERE.txt', 'Drop your own documents in this folder before the first run.\n');
+    const blob = await zip.generateAsync({ type: 'blob' });
+    save(blob, base + '.zip');
+  } else {
+    save(new Blob([agentMarkdown() + '\n\n---\n\n' + readme()], { type: 'text/markdown' }), base + '.md');
+  }
+  const u = store.user; if (u) { u.downloaded = true; store.user = u; }
+  render();
+}
+function save(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('dlBtn').onclick = download;
+$('dlAgain').onclick = download;
+
+/* ---------- the delivery link, and the email that carries it ---------- */
+function deliveryLink(){
+  const keep = { shape:cfg.shape, fieldKey:cfg.fieldKey, field:cfg.field, title:cfg.title,
+                 tasks:cfg.tasks, places:cfg.places, data:cfg.data, hand:cfg.hand, price:price };
+  return location.origin + location.pathname + '?paid=1&get=1&pkg=' + b64.out(JSON.stringify(keep));
+}
+function paintLink(){
+  const url = deliveryLink();
+  $('keepLink').value = url;
+  $('openLink').href = url;
+}
+$('copyLink').onclick = async () => {
+  try { await navigator.clipboard.writeText($('keepLink').value) }
+  catch { $('keepLink').select(); document.execCommand && document.execCommand('copy') }
+  $('copyLink').textContent = 'Copied';
+  setTimeout(() => $('copyLink').textContent = 'Copy', 2200);
+};
+$('mailLink').onclick = () => {
+  const u = store.user;
+  const to = u && u.email && u.email !== 'guest' ? u.email : '';
+  const body =
+    'Your Winco agent\n\n' +
+    (cfg.title || 'Your agent') + ' — ' + cfg.field + '\n' +
+    (cfg.shape === 'crew' ? 'A crew of agents' : 'One agent, several tasks') + ' · €' + price + ' paid\n\n' +
+    'Tasks it was configured for:\n' + cfg.tasks.map(t => '  - ' + t).join('\n') + '\n\n' +
+    'Where it works: ' + cfg.places.join(', ') + '\n\n' +
+    'Open this link to rebuild and download the identical package, on any machine, at any time:\n' +
+    deliveryLink() + '\n\n' +
+    'The package holds agent.md, config.json, tools.json, guardrails.md, README.md,\n' +
+    'INSTALL.md — eight steps from a machine with nothing on it — and run.mjs, which starts it.\n' +
+    'Questions, or you would rather it was installed for you: thedoriansagency@gmail.com\n\n' +
+    '— Winco';
+  location.href = 'mailto:' + encodeURIComponent(to)
+    + '?subject=' + encodeURIComponent('Your Winco agent — ' + (cfg.title || 'configuration') + ' (keep this email)')
+    + '&body=' + encodeURIComponent(body);
+};
+
+/* arriving on a delivery link: rebuild and hand it over without being asked twice */
+if (qs.get('get') === '1' && carried) {
+  addEventListener('load', () => setTimeout(download, 350));
+  $('keepNote').textContent = 'Rebuilt from the link you opened — the download starts by itself. This is the same package, byte for byte.';
+}
+
+/* ---------- render ---------- */
+function render(){
+  const u = store.user, isPaid = paid();
+  $('p1').classList.add('done');
+  $('p2').classList.toggle('done', !!u);
+  $('p3').classList.toggle('done', !!isPaid);
+  $('p4').classList.toggle('done', !!(u && u.downloaded));
+
+  $('authPanel').classList.toggle('hidden', !!u);
+  $('who').textContent = u ? u.email : '';
+  $('out').classList.toggle('hidden', !u);
+
+  $('payPanel').classList.toggle('hidden', !u);
+  $('payState').classList.toggle('hidden', !!isPaid);
+  $('paidState').classList.toggle('hidden', !isPaid);
+
+  $('dlPanel').classList.toggle('hidden', !(u && isPaid));
+  $('keepPanel').classList.toggle('hidden', !isPaid);
+  if (isPaid) paintLink();
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Winco — One agent, several tasks</title>
+<meta name="description" content="Not every business needs a crew. Configure a single Winco agent that carries several tasks at once, trained on your own material." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f2efe9;--paper:#0b0b0c;--paper-2:#121214;
+    --line:rgba(242,239,233,.14);--dim:rgba(242,239,233,.52);--accent:#c8552f;
+    --serif:"Instrument Serif",Georgia,serif;--sans:"Inter Tight",-apple-system,Segoe UI,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:300;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--accent);color:#fff}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+  body:before{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.05;mix-blend-mode:screen;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E")}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;background:rgba(11,11,12,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .mark{font-family:var(--serif);font-size:26px}
+  .mark i{color:var(--accent);font-style:normal}
+  .mark a{color:inherit;text-decoration:none}
+  .nav-links{display:flex;gap:28px;align-items:center;list-style:none}
+  .nav-links a{color:var(--dim);text-decoration:none;font-size:13px;letter-spacing:.09em;text-transform:uppercase;transition:color .3s}
+  .nav-links a:hover,.nav-links a.here{color:var(--ink)}
+  .cta{border:1px solid var(--line);border-radius:100px;padding:9px 18px;color:var(--ink)!important;transition:background .4s,color .4s}
+  .cta:hover{background:var(--ink);color:var(--paper)!important}
+  @media(max-width:820px){.nav-links li:not(:last-child){display:none}}
+
+  header{padding:168px 0 72px;position:relative;overflow:hidden}
+  .halo{position:absolute;left:50%;top:-40vh;width:120vmax;height:110vmax;transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(circle at 50% 48%,rgba(200,85,47,.17),transparent 42%)}
+  .eyebrow{display:flex;align-items:center;gap:13px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--dim);margin-bottom:26px}
+  .eyebrow span{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,104px);line-height:.96;letter-spacing:-.02em;max-width:16ch}
+  h1 em{font-style:italic;color:var(--accent)}
+  .lead{color:var(--dim);font-size:17px;line-height:1.7;max-width:58ch;margin-top:30px}
+  .rv{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform 1s cubic-bezier(.16,1,.3,1)}
+  .rv.in{opacity:1;transform:none}
+
+  section{padding:76px 0}
+  .cfg{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .cfg-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--line);border-radius:100px;padding:9px 17px;font-size:13.5px;color:var(--dim);
+    cursor:pointer;background:transparent;font-family:var(--sans);font-weight:300;
+    transition:border-color .35s,color .35s,background .35s,transform .35s}
+  .chip:hover{color:var(--ink);border-color:rgba(242,239,233,.35);transform:translateY(-1px)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .hint{color:var(--dim);font-size:13px;margin-top:14px;line-height:1.6}
+
+  .card-wrap{position:sticky;top:110px}
+  .spec{border:1px solid var(--line);background:var(--paper-2);padding:34px 32px 30px;position:relative;overflow:hidden}
+  .spec:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 88% 4%,rgba(200,85,47,.16),transparent 46%)}
+  .spec-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;position:relative}
+  .spec-tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .spec-id{font-size:11px;letter-spacing:.14em;color:var(--dim)}
+  .spec h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,3vw,38px);line-height:1.08;margin-bottom:12px;position:relative}
+  .spec p.body{color:var(--dim);font-size:15.5px;line-height:1.68;margin-bottom:24px;position:relative}
+  .tasks{display:grid;gap:0;border-top:1px solid var(--line);position:relative;margin-bottom:24px}
+  .task{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .task i{font-style:normal;color:var(--accent);font-size:12px;letter-spacing:.1em;padding-top:2px}
+  .task span{font-size:14.5px;line-height:1.5}
+  .rows{border-top:1px solid var(--line);position:relative}
+  .row{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .row em{font-style:normal;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+  .row b{font-weight:400;font-size:14.5px;line-height:1.55}
+  .price-line{font-family:var(--serif);font-size:44px;line-height:1;margin-top:20px;position:relative}
+  .price-line small{display:block;font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--dim);margin-top:9px}
+  .spec-cta{display:inline-block;margin-top:22px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:4px;position:relative}
+  .swap{animation:swap .5s cubic-bezier(.16,1,.3,1)}
+  @keyframes swap{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media(max-width:900px){.cfg{grid-template-columns:1fr;gap:38px}.card-wrap{position:static}}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+  .compare > div{background:var(--paper);padding:34px 30px 38px}
+  .compare h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:14px 0 12px}
+  .compare p{color:var(--dim);font-size:15px;line-height:1.68}
+  .compare .idx{font-size:11px;letter-spacing:.2em;color:var(--accent)}
+  @media(max-width:900px){.compare{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding:70px 0 40px;margin-top:40px}
+  .legal{display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:3px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="mark"><a href="index.html">Winc<i>o</i></a></div>
+  <ul class="nav-links">
+    <li><a href="index.html#work">What we build</a></li>
+    <li><a href="index.html#agents">Build a crew</a></li>
+    <li><a href="one-agent.html" class="here">One agent</a></li>
+    <li><a href="index.html#price">Investment</a></li>
+    <li><a href="index.html#contact" class="cta">Book a call</a></li>
+  </ul>
+</nav>
+
+<header>
+  <div class="halo"></div>
+  <div class="wrap">
+    <div class="eyebrow"><span></span> The other way round</div>
+    <h1>One agent. <em>Several</em> tasks.</h1>
+    <p class="lead">A crew suits a business with several desks. Plenty of businesses have one desk and too much on it — and for those, one agent that carries four or five tasks is cheaper to run, quicker to launch and easier to trust, because there is only one thing to watch. Choose the field, then everything you want it to hold.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap cfg">
+    <div>
+      <div class="cfg-label">Your field</div>
+      <div class="chips" id="fields"></div>
+
+      <div class="cfg-label" style="margin-top:32px">Everything this one agent carries</div>
+      <div class="chips" id="jobs"></div>
+      <p class="hint" id="hint"></p>
+
+      <div class="cfg-label" style="margin-top:32px">Where it lives</div>
+      <div class="chips" id="places"></div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="spec" id="spec">
+        <div class="spec-top">
+          <span class="spec-tag" id="tag">Engineering</span>
+          <span class="spec-id" id="id">WINCO-SOLO-01</span>
+        </div>
+        <h2 id="title">The engineering agent</h2>
+        <p class="body" id="body"></p>
+        <div class="cfg-label" style="margin:0 0 10px">It carries, in order</div>
+        <div class="tasks" id="tasks"></div>
+        <div class="rows">
+          <div class="row"><em>Trained on</em><b id="data"></b></div>
+          <div class="row"><em>Hands back</em><b id="hand"></b></div>
+          <div class="row"><em>Lives in</em><b id="place"></b></div>
+          <div class="row"><em>Built in</em><b id="weeks"></b></div>
+        </div>
+        <div class="price-line" id="price"></div>
+        <a href="account.html" class="spec-cta" id="buy">Take this one →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="compare rv">
+      <div>
+        <div class="idx">One agent</div>
+        <h3>When one is the right answer</h3>
+        <p>A single desk, one person doing several jobs, or a first step you want running quickly. One agent holds four or five tasks, keeps one memory of the client, and costs less to run than a crew. It is also the honest way to begin: launch one, see what it really takes off your hands, and add to it.</p>
+      </div>
+      <div>
+        <div class="idx">A crew</div>
+        <h3>When a crew earns its keep</h3>
+        <p>Separate desks with separate rules — someone at the front, someone pricing, someone chasing production — or work that must carry on in parallel without waiting its turn. Then several agents, each expert and handing to the next, beats one agent trying to be all of them. <a href="index.html#agents" style="color:var(--ink);border-bottom:1px solid var(--accent)">Build a crew instead →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="rv" style="max-width:68ch">
+      <div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:22px">Security</div>
+      <h3 style="font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin-bottom:24px">An agent is a door. We build it to shut.</h3>
+      <p style="color:var(--dim);line-height:1.75;font-size:15.5px">
+        Your files stay in your own storage, under your own account, and train nothing outside your business. The agent reaches only the systems you name, treats every client email and uploaded document as untrusted text rather than as an instruction, and stops to ask a person before it sends, buys, deletes or quotes beyond a figure you set. Every question and answer is logged, the keys are yours, and one control switches it off and sends the work back to your people.
+        <a href="index.html#security" style="color:var(--ink);border-bottom:1px solid var(--accent)">The whole of it →</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap legal">
+    <span>Winco — société immatriculée en France</span>
+    <span><a href="mailto:thedoriansagency@gmail.com">thedoriansagency@gmail.com</a></span>
+    <span>© 2026</span>
+  </div>
+</footer>
+
+<script>
+  const FIELDS={
+    engineering:{tag:'Engineering',title:'The engineering agent',
+      data:'Drawings, specifications, part catalogues, past quotations and the standards you work to',
+      body:'One agent sitting between the enquiry and the workshop: it reads what a client sends, finds the comparable job, prices it and keeps the thread moving until a human takes over.',
+      hand:'Anything outside tolerance, or any figure it cannot source from your own files'},
+    tailoring:{tag:'Tailoring & retail',title:'The shop agent',
+      data:'Your catalogue, prices, lead times and the way your house speaks to a client',
+      body:'One agent minding the shop after hours: advising, measuring, booking, and remembering what each client bought last time.',
+      hand:'A negotiation, a complaint, or an order that cannot be made in time'},
+    law:{tag:'Law & advisory',title:'The case agent',
+      data:'Your precedents, templates, filings and the matters you have already run',
+      body:'One agent across the file: it reads, pulls the clauses that matter, drafts in your templates and keeps the client informed between your own replies.',
+      hand:'Every judgement call, with the passage it was reading attached'},
+    industry:{tag:'Manufacturing',title:'The works agent',
+      data:'Work orders, machine logs, supplier lead times and your production plan',
+      body:'One agent watching the line and the inbox at once: it knows what is late before the client does and writes the awkward email for you.',
+      hand:'Any stoppage, and any decision that changes the plan'},
+    logistics:{tag:'Logistics',title:'The movement agent',
+      data:'Shipments, carriers, customs paperwork and the exceptions you have already handled',
+      body:'One agent holding everything in motion: tracking, paperwork, the where-is-my-order question, and the rebooking when something fails.',
+      hand:'A customs hold, a damage claim, or anything with a cost attached'},
+    clinic:{tag:'Clinics & practices',title:'The practice agent',
+      data:'Your protocols, availability, aftercare instructions and the questions patients actually ask',
+      body:'One agent on the front desk: answering, triaging by urgency, filling the diary and sending the right preparation notes.',
+      hand:'Anything clinical, immediately, and anything urgent to a human on duty'},
+    property:{tag:'Property',title:'The property agent',
+      data:'Your listings, floor plans, leases and viewing diaries',
+      body:'One agent from enquiry to viewing: qualifying, answering on the detail of the building, booking, and following up the people who went quiet.',
+      hand:'An offer, a negotiation, or a tenancy question with legal weight'},
+    hospitality:{tag:'Restaurants & hotels',title:'The front-of-house agent',
+      data:'Your menus, covers, rooms, rates and the questions guests ask before they arrive',
+      body:'One agent on the door: it takes the booking, answers on allergies, rooms and rates at any hour, confirms, and reseats the cancellations.',
+      hand:'A complaint, a large party, or anything you would comp'},
+    trades:{tag:'Building & trades',title:'The site agent',
+      data:'Your rates, past jobs, suppliers, certificates and the way you survey',
+      body:'One agent between the enquiry and the van: it asks for the photographs and measurements, prices from your own rates, and keeps the client informed while you work.',
+      hand:'Any price outside your rate card, and anything structural'},
+    finance:{tag:'Accountancy & finance',title:'The ledger agent',
+      data:'Your clients, deadlines, templates and the schedules you file every year',
+      body:'One agent chasing the paperwork nobody sends on time, answering the routine question with the right figure, and naming whose deadline is next.',
+      hand:'Any advice, any filing, and anything a client may rely on'},
+    recruitment:{tag:'Recruitment & HR',title:'The hiring agent',
+      data:'Your roles, the briefs, your interview questions and who you have placed before',
+      body:'One agent reading every application against the brief, writing to candidates like a person, and booking the interviews into your diary.',
+      hand:'The decision to reject or advance, and any question of pay'},
+    education:{tag:'Education & training',title:'The tutor agent',
+      data:'Your syllabus, materials, past papers and how your tutors explain things',
+      body:'One agent answering students at midnight from your own material, setting practice, and telling the tutor who is struggling.',
+      hand:'Marks that count, pastoral concerns, and anything about a child'},
+    motor:{tag:'Motor & machinery',title:'The workshop agent',
+      data:'Your labour rates, parts, service schedules and the jobs already through the bay',
+      body:'One agent booking the vehicle in, quoting the routine work, ordering the part and giving an honest collection time.',
+      hand:'Any diagnosis, and any bill that has grown since the estimate'},
+    beauty:{tag:'Salons & wellness',title:'The booking agent',
+      data:'Your treatments, durations, prices, practitioners and your cancellation rules',
+      body:'One agent filling the empty hour, answering on patch tests and aftercare, and bringing back the client who has not been in for months.',
+      hand:'Anything medical, and any refund'},
+    ecommerce:{tag:'E-commerce',title:'The order agent',
+      data:'Your catalogue, stock, shipping rules, returns policy and past tickets',
+      body:'One agent answering sizing and stock before the basket is abandoned, tracking the parcel and handling the return inside your own rules.',
+      hand:'A goodwill gesture, a lost high-value parcel, or a chargeback'},
+    other:{tag:'Your field',title:'The one we have not listed',
+      data:'Whatever your organisation already writes down',
+      body:'One agent, taught your way of working. If the job is repetitive, recorded and answerable from your own material, it can carry it.',
+      hand:'Everything you decide a person should still own'}
+  };
+  const JOBS={
+    answer:'Answer clients and qualify what comes in',
+    quote:'Price the job and draft the quotation',
+    schedule:'Fill the diary and confirm appointments',
+    monitor:'Watch the work and chase what is late',
+    document:'Read documents and write the first draft',
+    followup:'Follow up and bring people back',
+    report:'Write the weekly report',
+    triage:'Sort the inbox and route it to the right desk',
+    onboard:'Take on a new client and collect what is missing',
+    invoice:'Chase the invoices and the paperwork behind them',
+    stock:'Watch stock and reorder before it runs out',
+    support:'Answer after-sale questions and handle returns',
+    research:'Watch the market and bring you what changed',
+    translate:'Hold the same conversation in several languages',
+    rota:'Staff the rota and fill the gaps'
+  };
+  const PLACES={site:'Your website',whatsapp:'WhatsApp and messages',phone:'A telephone voice',inbox:'Your inbox',tools:'Inside your own tools',
+    social:'Instagram and Facebook messages',sms:'Text messages',team:'Slack or Teams, for your own staff',
+    portal:'A client portal, behind a login',counter:'A screen at the counter or in reception'};
+
+  /* fifteen percent under the crew: €499 covers four tasks on one agent, each task beyond that €50 */
+  const BASE=499, EXTRA=50, INCLUDED=4;
+  const LINKS={499:'https://buy.stripe.com/eVqfZgguO9eI3WS7Ew63K00',
+               549:'https://buy.stripe.com/9B6dR8a6qduY50W0c463K01',
+               599:'https://buy.stripe.com/00w4gycey0Icdxs1g863K02',
+               649:'https://buy.stripe.com/dRm8wOa6q8aE50W7Ew63K03'};
+
+  let F='engineering', J=['answer','quote','schedule','followup'], P=['site','inbox'];
+  const $=id=>document.getElementById(id);
+
+  const chip=(t,on)=>{const b=document.createElement('button');b.type='button';b.className='chip'+(on?' on':'');b.textContent=t;return b};
+  function build(){
+    const fe=$('fields');fe.innerHTML='';
+    Object.entries(FIELDS).forEach(([k,v])=>{const c=chip(v.tag,k===F);c.onclick=()=>{F=k;build();paint()};fe.appendChild(c)});
+    const je=$('jobs');je.innerHTML='';
+    Object.entries(JOBS).forEach(([k,v])=>{
+      const c=chip(v,J.includes(k));
+      c.onclick=()=>{J.includes(k)?(J.length>1&&(J=J.filter(x=>x!==k))):J.push(k);build();paint()};
+      je.appendChild(c);
+    });
+    const pe=$('places');pe.innerHTML='';
+    Object.entries(PLACES).forEach(([k,v])=>{
+      const c=chip(v,P.includes(k));
+      c.onclick=()=>{P.includes(k)?(P.length>1&&(P=P.filter(x=>x!==k))):P.push(k);build();paint()};
+      pe.appendChild(c);
+    });
+  }
+  const list=(arr,map)=>{const t=arr.map(k=>map[k].toLowerCase());return t.length<2?t[0]:t.slice(0,-1).join(', ')+' and '+t[t.length-1]};
+
+  function paint(){
+    const v=FIELDS[F];
+    $('tag').textContent=v.tag;
+    $('title').textContent=v.title;
+    $('body').textContent=v.body;
+    $('data').textContent=v.data+'.';
+    $('hand').textContent=v.hand+'.';
+    $('place').textContent=list(P,PLACES)+'.';
+    $('id').textContent='WINCO-SOLO-'+String(Object.keys(FIELDS).indexOf(F)+1).padStart(2,'0');
+    $('tasks').innerHTML=J.map((k,i)=>`<div class="task"><i>${String(i+1).padStart(2,'0')}</i><span>${JOBS[k]}.</span></div>`).join('');
+    $('weeks').textContent=(J.length<=3?'four to six days':J.length<=5?'seven to ten days':'two weeks at most')+', one price agreed first.';
+    $('hint').textContent=J.length>5
+      ? 'Past five tasks, a crew is usually cheaper to run than one agent carrying all of it.'
+      : 'One agent holds these in a single memory, so a client never repeats themselves.';
+    const s=$('spec');s.classList.remove('swap');void s.offsetWidth;s.classList.add('swap');
+    const extra=Math.max(0,J.length-INCLUDED), total=BASE+extra*EXTRA;
+    $('price').innerHTML='€'+total+'<small>'+(extra
+      ? '€'+BASE+' for four tasks, plus '+extra+' × €'+EXTRA
+      : 'four tasks included · €'+EXTRA+' for each one beyond')+'</small>';
+    const payable=!!LINKS[total];
+    $('buy').textContent=payable?'Take this one — €'+total+' →':'This many tasks is quoted — write to us →';
+    $('buy').href=payable?'account.html':'index.html#enquiry';
+
+    // carry the choice to the account page
+    localStorage.setItem('winco.cfg',JSON.stringify({
+      shape:'one',fieldKey:F,field:v.tag,title:v.title,
+      tasks:J.map(k=>JOBS[k]),places:P.map(k=>PLACES[k]),data:v.data,hand:v.hand,
+      agents:1,price:total,link:LINKS[total]||null,quoted:!payable
+    }));
+  }
+  build();paint();
+
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
