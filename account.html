@@ -250,16 +250,16 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 <script>
-/* GBP display; the payment links below are still the euro links on the French account; a crew and a single agent can share an amount,
+/* sterling links on the French account; a crew and a single agent can share an amount,
    so each ladder is kept apart and read by shape */
-const LINKS_CREW = {589:'https://buy.stripe.com/cNi14m2DY1Mg7948IA63K04',
-                    649:'https://buy.stripe.com/14A7sK92mez20KGf6Y63K05',
-                    709:'https://buy.stripe.com/28E28qfqK9eI650e2U63K06',
-                    769:'https://buy.stripe.com/eVq00iemG0Ic3WS4sk63K07'};
-const LINKS_SOLO = {499:'https://buy.stripe.com/eVqfZgguO9eI3WS7Ew63K00',
-                    549:'https://buy.stripe.com/9B6dR8a6qduY50W0c463K01',
-                    599:'https://buy.stripe.com/00w4gycey0Icdxs1g863K02',
-                    649:'https://buy.stripe.com/dRm8wOa6q8aE50W7Ew63K03'};
+const LINKS_CREW = {589:'https://buy.stripe.com/28E5kC92mfD61OK6As63K0c',
+                    649:'https://buy.stripe.com/4gM7sK6UeduY2SO5wo63K0d',
+                    709:'https://buy.stripe.com/9B63cu6Ue9eIfFA5wo63K0e',
+                    769:'https://buy.stripe.com/3cI28q92mduY3WS8IA63K0f'};
+const LINKS_SOLO = {499:'https://buy.stripe.com/cNidR82DY2Qk0KGcYQ63K08',
+                    549:'https://buy.stripe.com/4gM8wO2DY8aE9hc5wo63K09',
+                    599:'https://buy.stripe.com/7sY00i92m4Ys3WSe2U63K0a',
+                    649:'https://buy.stripe.com/aFa3cucey62w8d84sk63K0b'};
 const LINKS = new Proxy({}, { get: (_, k) => (cfg.shape === 'crew' ? LINKS_CREW : LINKS_SOLO)[k] });
 const $ = id => document.getElementById(id);
 const store = {
