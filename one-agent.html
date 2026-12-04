@@ -281,7 +281,7 @@
     social:'Instagram and Facebook messages',sms:'Text messages',team:'Slack or Teams, for your own staff',
     portal:'A client portal, behind a login',counter:'A screen at the counter or in reception'};
 
-  /* fifteen percent under the crew: €499 covers four tasks on one agent, each task beyond that €50 */
+  /* fifteen percent under the crew: £499 covers four tasks on one agent, each task beyond that £50 */
   const BASE=499, EXTRA=50, INCLUDED=4;
   const LINKS={499:'https://buy.stripe.com/eVqfZgguO9eI3WS7Ew63K00',
                549:'https://buy.stripe.com/9B6dR8a6qduY50W0c463K01',
@@ -326,11 +326,11 @@
       : 'One agent holds these in a single memory, so a client never repeats themselves.';
     const s=$('spec');s.classList.remove('swap');void s.offsetWidth;s.classList.add('swap');
     const extra=Math.max(0,J.length-INCLUDED), total=BASE+extra*EXTRA;
-    $('price').innerHTML='€'+total+'<small>'+(extra
-      ? '€'+BASE+' for four tasks, plus '+extra+' × €'+EXTRA
-      : 'four tasks included · €'+EXTRA+' for each one beyond')+'</small>';
+    $('price').innerHTML='£'+total+'<small>'+(extra
+      ? '£'+BASE+' for four tasks, plus '+extra+' × £'+EXTRA
+      : 'four tasks included · £'+EXTRA+' for each one beyond')+'</small>';
     const payable=!!LINKS[total];
-    $('buy').textContent=payable?'Take this one — €'+total+' →':'This many tasks is quoted — write to us →';
+    $('buy').textContent=payable?'Take this one — £'+total+' →':'This many tasks is quoted — write to us →';
     $('buy').href=payable?'account.html':'index.html#enquiry';
 
     // carry the choice to the account page

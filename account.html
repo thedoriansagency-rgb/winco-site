@@ -155,7 +155,7 @@
           <div class="kv"><em>Tasks</em><span id="sTasks">—</span></div>
           <div class="kv"><em>Channels</em><span id="sPlaces">—</span></div>
         </div>
-        <div class="price-tag"><small>One-off</small><span id="total">€589</span><small id="breakdown" style="margin:10px 0 0"></small></div>
+        <div class="price-tag"><small>One-off</small><span id="total">£589</span><small id="breakdown" style="margin:10px 0 0"></small></div>
       </div>
       <p class="note">Not what you wanted? <a href="one-agent.html" style="color:var(--ink)">Configure a single agent</a> or <a href="index.html#agents" style="color:var(--ink)">build a crew</a>, then come back — your choice follows you here.</p>
     </div>
@@ -197,9 +197,9 @@
     <!-- 3. payment -->
     <div class="panel hidden" id="payPanel">
       <h2>Payment</h2>
-      <p class="sub" id="paySub">Paid once, for this configuration and its files. Three agents are included, or four tasks on a single agent; each one beyond that adds fifty pounds on a crew, forty-two on a single agent. Card payment is handled by Stripe; we never see the card.</p>
+      <p class="sub" id="paySub">Paid once, for this configuration and its files. Three agents are included, or four tasks on a single agent; each one beyond that adds sixty pounds on a crew, fifty on a single agent. Card payment is handled by Stripe; we never see the card.</p>
       <div id="payState">
-        <a class="btn" id="payBtn" href="#">Pay €589 and unlock the download</a>
+        <a class="btn" id="payBtn" href="#">Pay £589 and unlock the download</a>
         <p class="note">You will come back to this page when the payment is done.</p>
       </div>
       <div id="paidState" class="hidden">
@@ -250,7 +250,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 <script>
-/* euro links on the French account; a crew and a single agent can share an amount,
+/* GBP display; the payment links below are still the euro links on the French account; a crew and a single agent can share an amount,
    so each ladder is kept apart and read by shape */
 const LINKS_CREW = {589:'https://buy.stripe.com/cNi14m2DY1Mg7948IA63K04',
                     649:'https://buy.stripe.com/14A7sK92mez20KGf6Y63K05',
@@ -296,16 +296,16 @@ $('sShape').textContent  = cfg.shape === 'crew' ? 'A crew of agents, handing to 
 $('sTasks').textContent  = cfg.tasks.join(' · ');
 $('sPlaces').textContent = cfg.places.join(' · ');
 
-/* price follows the configuration: a crew is €589 for three agents, €60 for each one beyond;
-   one agent is fifteen percent under that — €499 for four tasks, €50 for each one beyond */
+/* price follows the configuration: a crew is £589 for three agents, £60 for each one beyond;
+   one agent is fifteen percent under that — £499 for four tasks, £50 for each one beyond */
 const solo = cfg.shape !== 'crew';
 const BASE  = solo ? 499 : 589;
 const STEP  = solo ? 50  : 60;
 const price = cfg.price || BASE;
 const extra = Math.max(0, Math.round((price - BASE) / STEP));
-$('total').textContent = '€' + price;
+$('total').textContent = '£' + price;
 $('breakdown').textContent = extra > 0
-  ? '€' + BASE + ' base, plus ' + extra + ' × €' + STEP + ' for the extra ' + (cfg.shape === 'crew' ? (extra > 1 ? 'agents' : 'agent') : (extra > 1 ? 'tasks' : 'task'))
+  ? '£' + BASE + ' base, plus ' + extra + ' × £' + STEP + ' for the extra ' + (cfg.shape === 'crew' ? (extra > 1 ? 'agents' : 'agent') : (extra > 1 ? 'tasks' : 'task'))
   : (cfg.shape === 'crew' ? 'Three agents included' : 'Four tasks included');
 if (!store.cfg) $('cfgSub').textContent = 'Nothing was carried over, so this is a starting point — change it in the configurator whenever you like.';
 
@@ -434,7 +434,7 @@ if (quoted) {
   $('paySub').textContent = 'This configuration is larger than the package covers, so it is quoted rather than charged here: at that size it is an installation, connected to your systems and watched for thirty days. Tell us what it has to do and you get a figure and a date the same day.';
 } else {
   $('payBtn').href = cfg.link || LINKS[price];
-  $('payBtn').textContent = 'Pay €' + price + ' and unlock the download';
+  $('payBtn').textContent = 'Pay £' + price + ' and unlock the download';
 }
 $('payBtn').onclick = () => {
   const u = store.user; if (u) { u.pending = true; store.user = u; }
@@ -829,7 +829,7 @@ $('mailLink').onclick = () => {
   const body =
     'Your Winco agent\n\n' +
     (cfg.title || 'Your agent') + ' — ' + cfg.field + '\n' +
-    (cfg.shape === 'crew' ? 'A crew of agents' : 'One agent, several tasks') + ' · €' + price + ' paid\n\n' +
+    (cfg.shape === 'crew' ? 'A crew of agents' : 'One agent, several tasks') + ' · £' + price + ' paid\n\n' +
     'Tasks it was configured for:\n' + cfg.tasks.map(t => '  - ' + t).join('\n') + '\n\n' +
     'Where it works: ' + cfg.places.join(', ') + '\n\n' +
     'Open this link to rebuild and download the identical package, on any machine, at any time:\n' +

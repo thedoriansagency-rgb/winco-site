@@ -535,7 +535,7 @@
           <li>Work outside the scope we wrote down, quoted before it is started.</li>
           <li>Nothing is sub-contracted, so nothing arrives as a surprise line.</li>
         </ul>
-        <a class="incl-link" href="one-agent.html">One agent, several tasks — from €499 →</a>
+        <a class="incl-link" href="one-agent.html">One agent, several tasks — from £499 →</a>
       </div>
     </div>
   </div>
@@ -725,7 +725,7 @@
     rota:'Staff the rota and fill the gaps'
   };
 
-  /* price: €589 covers a crew of three; each agent beyond that is €60 */
+  /* price: £589 covers a crew of three; each agent beyond that is £60 */
   const BASE=589, EXTRA=60, INCLUDED=3;
   const LINKS={589:'https://buy.stripe.com/cNi14m2DY1Mg7948IA63K04',
                649:'https://buy.stripe.com/14A7sK92mez20KGf6Y63K05',
@@ -820,15 +820,15 @@
 
     const extra=Math.max(0,team.length-INCLUDED), total=BASE+extra*EXTRA;
     const pr=document.getElementById('crewPrice');
-    if(pr) pr.innerHTML='€'+total+'<small>'+(extra
-      ? '€'+BASE+' for three agents, plus '+extra+' × €'+EXTRA
-      : 'three agents included · €'+EXTRA+' for each one beyond')+'</small>';
+    if(pr) pr.innerHTML='£'+total+'<small>'+(extra
+      ? '£'+BASE+' for three agents, plus '+extra+' × £'+EXTRA
+      : 'three agents included · £'+EXTRA+' for each one beyond')+'</small>';
     /* up to six agents is bought off this page; a larger crew is quoted, because
        at that size it is an installation rather than a package */
     const payable=!!LINKS[total];
     const cta=document.getElementById('crewCta');
     if(cta){
-      cta.textContent=payable?'Take it away — €'+total+' →':'A crew this size is quoted — write to us →';
+      cta.textContent=payable?'Take it away — £'+total+' →':'A crew this size is quoted — write to us →';
       cta.href=payable?'account.html':'#enquiry';
     }
     localStorage.setItem('winco.cfg',JSON.stringify({
